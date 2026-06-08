@@ -1,262 +1,204 @@
 <template>
-
   <ion-page>
+    <ion-content class="ion-padding">
 
-    <ion-content class="weather-bg">
-
-      <div class="header-section">
-
-        <h1>Hai, Jakarta!</h1>
-        <p>Perkiraan Cuaca Hari Ini</p>
-
+      <!-- Tombol Refresh -->
+      <div class="btn-area">
+        <ion-button
+          fill="outline"
+          class="refresh-btn"
+          @click="loadData"
+        >
+          <ion-icon
+            :icon="refreshOutline"
+            slot="start"
+          ></ion-icon>
+          Refresh
+        </ion-button>
       </div>
 
-      <div class="weather-container">
+      <!-- List Crypto -->
+      <div
+        v-for="crypto in cryptos"
+        :key="crypto.id"
+        class="crypto-card"
+      >
+        <div class="col-rank">
+          <small>Rank</small>
+          <h1>{{ crypto.rank }}</h1>
+        </div>
 
-        <ion-card
-          class="weather-card"
-          v-for="(item, index) in weatherData"
-          :key="index"
-        >
+        <div class="col-name">
+          <small>{{ crypto.name }}</small>
+          <h2>{{ crypto.symbol }}</h2>
+        </div>
 
-          <ion-card-content>
-
-            <div class="date">
-              {{ formatDate(item.time) }}
-            </div>
-
-            <div class="time">
-              {{ formatHour(item.time) }}
-            </div>
-
-            <div class="icon">
-              🌤️
-            </div>
-
-            <div class="temp">
-              {{ item.temperature_2m }}°C
-            </div>
-
-          </ion-card-content>
-
-        </ion-card>
-
+        <div class="col-price">
+          <small>USD</small>
+          <h2>${{ crypto.price_usd }}</h2>
+        </div>
       </div>
 
     </ion-content>
-
   </ion-page>
-
 </template>
 
-<script setup>
+<script setup lang="ts">
+import {
+  IonPage,
+  IonContent,
+  IonButton,
+  IonIcon
+} from '@ionic/vue';
 
-import { ref, onMounted } from 'vue'
+import { ref, onMounted } from 'vue';
+import axios from 'axios';
+import { refreshOutline } from 'ionicons/icons';
 
-const weatherData = ref([])
+const cryptos = ref<any[]>([]);
 
-const fetchWeather = async () => {
+const loadData = async () => {
+  try {
+    const response = await axios.get(
+      'https://api.coinlore.net/api/tickers/'
+    );
 
-  const response = await fetch(
-    'https://api.open-meteo.com/v1/forecast?latitude=-6.2&longitude=106.8&hourly=temperature_2m'
-  )
-
-  const data = await response.json()
-
-  for (let i = 0; i < 10; i++) {
-
-    weatherData.value.push({
-
-      time: data.hourly.time[i],
-
-      temperature_2m: data.hourly.temperature_2m[i]
-
-    })
-
+    cryptos.value = response.data.data.slice(0, 20);
+  } catch (error) {
+    console.error('Error mengambil data:', error);
   }
-
-}
+};
 
 onMounted(() => {
-
-  fetchWeather()
-
-})
-const formatDate = (time) => {
-
-  const date = new Date(time)
-
-  return date.toLocaleDateString('id-ID', {
-
-    day: 'numeric',
-    month: 'short'
-
-  })
-
-}
-
-const formatHour = (time) => {
-
-  const date = new Date(time)
-
-  return date.toLocaleTimeString('id-ID', {
-
-    hour: '2-digit',
-    minute: '2-digit'
-
-  }) + ' WIB'
-
-}
-
+  loadData();
+});
 </script>
 
 <style scoped>
 
-.weather-bg {
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-  --background: #ffffff;
-
-  font-family: 'Trebuchet MS', sans-serif;
-
-  min-height: 100vh;
+ion-content{
+  --background:#f4f5f8;
+  font-family:'Inter', sans-serif;
 }
 
-.header-section {
-
-  padding: 40px 20px 20px;
-
-  color: #222;
+/* Tombol Refresh */
+.btn-area{
+  display:flex;
+  justify-content:center;
+  margin:20px 0;
 }
 
-.header-section h1 {
+.refresh-btn{
+  --background: transparent;
 
-  font-size: 42px;
+  --background-hover: #eaf2ff;
+  --background-focused: #dce8ff;
+  --background-activated: #3880ff;
 
-  font-weight: 700;
+  --color: #444;
+  --color-hover: #3880ff;
+  --color-focused: #3880ff;
+  --color-activated: #ffffff;
 
-  margin-bottom: 5px;
+  --border-color: #d4d4d4;
+  --border-width: 1.5px;
+  --border-style: solid;
 
-  letter-spacing: 1px;
+  --border-radius: 9999px;
+
+  min-height: 45px;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  padding-left: 18px;
+  padding-right: 18px;
+
+  box-shadow: none;
 }
 
-.header-section p {
-
-  font-size: 16px;
-
-  color: #777;
+.refresh-btn:hover{
+  transform: translateY(-2px);
 }
 
-.weather-container {
+/* Card */
+.crypto-card{
+  background:#f5ebc8;
 
-  display: grid;
+  border:1px solid #dbc46b;
 
-  grid-template-columns: repeat(2, 1fr);
+  border-radius:30px;
 
-  gap: 14px;
+  padding:18px 20px;
 
-  padding: 15px;
-}
+  margin-bottom:14px;
 
-.weather-card {
+  display:flex;
 
-  margin: 0;
+  justify-content:space-between;
 
-  border-radius: 28px;
-
-  background: white;
+  align-items:center;
 
   box-shadow:
-    0 6px 18px rgba(0,0,0,0.10);
+    0 3px 10px rgba(0,0,0,.06);
 
-  overflow: hidden;
-
-  animation: fadeUp 0.5s ease;
-
-  transition: 0.3s;
+  transition:all .3s ease;
 }
 
-.weather-card:hover {
-
-  transform: translateY(-5px);
-
-  box-shadow:
-    0 10px 22px rgba(0,0,0,0.14);
+.crypto-card:hover{
+  transform:translateY(-2px);
 }
 
-ion-card-content {
-
-  display: flex;
-
-  flex-direction: column;
-
-  align-items: center;
-
-  text-align: center;
-
-  padding: 22px 10px;
+/* Kolom */
+.col-rank,
+.col-name,
+.col-price{
+  flex:1;
 }
 
-.date {
-
-  color: #888;
-
-  font-size: 12px;
-
-  margin-bottom: 6px;
+.col-name{
+  padding-left:12px;
 }
 
-.time {
-
-  color: #222;
-
-  font-size: 18px;
-
-  font-weight: 700;
-
-  margin-bottom: 12px;
+/* Label */
+small{
+  font-size:13px;
+  color:#666;
+  font-weight:500;
 }
 
-.icon {
+/* Rank */
+.col-rank h1{
+  margin:4px 0 0;
 
-  font-size: 40px;
+  font-size:32px;
+  font-weight:800;
 
-  margin-bottom: 10px;
+  color:#111;
 }
 
-.label {
+/* Symbol */
+.col-name h2{
+  margin:4px 0 0;
 
-  color: #666;
+  font-size:28px;
+  font-weight:800;
 
-  font-size: 14px;
+  letter-spacing:-1px;
 
-  margin-bottom: 12px;
+  color:#111;
 }
 
-.temp {
+/* Price */
+.col-price h2{
+  margin:4px 0 0;
 
-  color: #333;
+  font-size:22px;
+  font-weight:700;
 
-  font-size: 30px;
-
-  font-weight: 700;
-}
-
-@keyframes fadeUp {
-
-  from {
-
-    opacity: 0;
-
-    transform: translateY(20px);
-  }
-
-  to {
-
-    opacity: 1;
-
-    transform: translateY(0);
-  }
-
+  color:#111;
 }
 
 </style>
